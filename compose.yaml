@@ -1,6 +1,6 @@
 services:
   tileserver-gl:
-    image: maptiler/tileserver-gl:latest
+    image: maptiler/tileserver-gl:${TILESERVER_VERSION:-v5.4.0}
     user: ${RUNTIME_USER}
     volumes:
       - ${TILES_DIR}:/data/tiles:ro
@@ -21,7 +21,7 @@ services:
       retries: 30
 
   ingress:
-    image: nginxinc/nginx-unprivileged:alpine
+    image: nginxinc/nginx-unprivileged:${NGINX_VERSION:-1-alpine}
     user: ${RUNTIME_USER}
     ports:
       - "${BIND_ADDR}:8080"
@@ -36,7 +36,7 @@ services:
 
   # tools
   planetiler:
-    image: ghcr.io/onthegomap/planetiler:latest
+    image: ghcr.io/onthegomap/planetiler:${PLANETILER_VERSION:-0.9.3}
     user: ${RUNTIME_USER}
     volumes:
       - ${PLANETILER_DIR}:/data
@@ -56,7 +56,7 @@ services:
       - generate
 
   osm-updater:
-    image: ghcr.io/alkk/osm-tile-server-updater
+    image: ghcr.io/alkk/osm-tile-server-updater:${OSM_UPDATER_VERSION:-latest}
     user: ${RUNTIME_USER}
     volumes:
       - ${PBF_DIR}:/data
