@@ -1,0 +1,24 @@
+{
+  "options": {
+    "paths": {
+      "root": "/data",
+      "fonts": "/styles/fonts",
+      "sprites": "/styles/sprites",
+      "styles": "/styles",
+      "mbtiles": "/data/tiles"
+    }
+  },
+  "styles": {
+    "osm-bright": {
+      "style": "osm-bright/style.json",
+      "tilejson": {
+        "bounds": [-180, -85.05112877980659, 180, 85.0511287798066]
+      }
+    }
+  },
+  "data": {
+    "openmaptiles": {
+      "mbtiles": "tiles.mbtiles"
+    }
+  }
+}

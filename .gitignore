@@ -1,0 +1,6 @@
+.serena/
+local-test-data/
+styles/osm-bright/
+.DS_Store
+.env
+*.log
