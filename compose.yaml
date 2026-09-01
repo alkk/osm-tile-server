@@ -1,6 +1,6 @@
 services:
   tileserver-gl:
-    image: maptiler/tileserver-gl:${TILESERVER_VERSION:-v5.4.0}
+    image: maptiler/tileserver-gl:${TILESERVER_VERSION:-v5.6.0}
     user: ${RUNTIME_USER}
     volumes:
       - ${TILES_DIR}:/data/tiles:ro
@@ -36,7 +36,7 @@ services:
 
   # tools
   planetiler:
-    image: ghcr.io/onthegomap/planetiler:${PLANETILER_VERSION:-0.9.3}
+    image: ghcr.io/onthegomap/planetiler:${PLANETILER_VERSION:-0.10.2}
     user: ${RUNTIME_USER}
     volumes:
       - ${PLANETILER_DIR}:/data
