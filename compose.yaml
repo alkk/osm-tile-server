@@ -1,6 +1,6 @@
 services:
   tileserver-gl:
-    image: maptiler/tileserver-gl:${TILESERVER_VERSION:-v5.6.0}
+    image: maptiler/tileserver-gl:${TILESERVER_VERSION:-v5.8.0}
     user: ${RUNTIME_USER}
     volumes:
       - ${TILES_DIR}:/data/tiles:ro
@@ -36,7 +36,7 @@ services:
 
   # tools
   planetiler:
-    image: ghcr.io/onthegomap/planetiler:${PLANETILER_VERSION:-0.10.2}
+    image: ghcr.io/onthegomap/planetiler:${PLANETILER_VERSION:-0.12.0}
     user: ${RUNTIME_USER}
     volumes:
       - ${PLANETILER_DIR}:/data
@@ -48,7 +48,7 @@ services:
     command: >
       --osm-path=/data/osm/${PBF_FILE}
       --output=/tiles/${TILES_OUTPUT:-tiles.mbtiles}
-      --nodemap-type=${PLANETILER_NODEMAP_TYPE:-array}
+      ${PLANETILER_NODEMAP_TYPE:+--nodemap-type=${PLANETILER_NODEMAP_TYPE}}
       --storage=mmap
       --download
       --force

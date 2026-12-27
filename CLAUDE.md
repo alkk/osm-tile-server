@@ -80,7 +80,7 @@ data/
 - `CACHE_DIR` - nginx cache directory
 - `BIND_ADDR` - Server bind address (e.g., 127.0.0.1:8080)
 - `PLANETILER_MEMORY` - Memory for generation (e.g., 32g)
-- `PLANETILER_NODEMAP_TYPE` - Planetiler nodemap type (default: `array`, ~64GB RAM; or `sparsearray`, 8-16GB)
+- `PLANETILER_NODEMAP_TYPE` - Planetiler nodemap type (unset: Planetiler default, `compact` since 0.12.0; or `array`)
 - `DIFF_SIZE_MB` - Max diff download size in MB for pyosmium (default: 4096)
 - `RUNTIME_USER` - Container runtime user UID:GID (e.g., 101:990)
 - `PRERENDER` - Enable PNG pre-rendering after updates (default: false)
@@ -100,9 +100,11 @@ The `osm_timestamp` is extracted from Planetiler's metadata and represents the O
 
 ## Planetiler Memory
 
-The `PLANETILER_NODEMAP_TYPE` env var controls RAM usage:
-- `array` (default) - requires ~64GB RAM for planet data, faster
-- `sparsearray` - works with 8-16GB RAM for regional extracts
+Planetiler needs free RAM of at least 0.5x the PBF file size.
+
+The `PLANETILER_NODEMAP_TYPE` env var selects the node location index:
+- `compact` (default) - ~45GB of temp disk for planet data, suits regional extracts too
+- `array` - ~115GB for planet data, faster only with `--storage=ram` (compose.yaml uses `mmap`)
 
 ## Development
 
