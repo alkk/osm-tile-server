@@ -29,6 +29,7 @@ Self-hosted OpenStreetMap tile server with nginx caching and automated daily upd
 ### Prerequisites
 
 - Docker and Docker Compose
+- `sqlite3` command-line tool on the host
 - 64GB+ RAM recommended for planet-scale data
 - 400GB+ disk space for planet data + tiles + temp
 
@@ -112,6 +113,7 @@ Daily update script (run via cron):
 
 - Starts updater container to apply diffs and regenerate tiles
 - Atomically swaps new tiles with current tiles
+- Reloads the tile server and waits until it serves the new tiles
 - Clears nginx cache
 - Optional: Pre-renders PNG tiles if PRERENDER=true
 

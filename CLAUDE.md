@@ -45,8 +45,9 @@ Client → nginx (:8080, cache) → tileserver-gl (:8080) → mbtiles → render
 1. `osm-updater` container applies diffs to PBF file via pyosmium
 2. `planetiler` service generates tiles to `tiles-new.mbtiles` (skipped if no diffs and tiles exist)
 3. Host script atomically swaps new tiles with current (`tiles.mbtiles`)
-4. Host script clears nginx cache
-5. Optional PNG pre-rendering for z0-z12
+4. Host script reloads tileserver-gl (SIGHUP) and waits until it serves the new tiles
+5. Host script clears nginx cache
+6. Optional PNG pre-rendering for z0-z12
 
 ## Key Files
 

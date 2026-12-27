@@ -23,12 +23,47 @@ if [ ! -f "$PBF_PATH" ]; then
     exit 1
 fi
 
+if ! command -v sqlite3 >/dev/null; then
+    echo "ERROR: sqlite3 is not installed"
+    exit 1
+fi
 
 echo "$(date): Starting update..."
 
 get_mtime() {
     stat -f %m "$1" 2>/dev/null || stat -c %Y "$1"
 }
+
+served_timestamp() {
+    docker compose exec -T tileserver-gl node -e "
+        const get = path => fetch('http://localhost:8080' + path).then(r => r.ok ? r : Promise.reject(r.status));
+        get('/health')
+            .then(() => get('/data/openmaptiles.json'))
+            .then(r => r.json())
+            .then(j => console.log(j['planetiler:osm:osmosisreplicationtime']))
+            .catch(() => process.exit(1));
+    " 2>/dev/null
+}
+
+# tileserver-gl keeps the replaced mbtiles file open and serves old tiles until it reloads
+reload_tileserver() {
+    if [ -z "$(docker compose ps --status running -q tileserver-gl)" ]; then
+        return
+    fi
+
+    echo "Reloading tileserver..."
+    docker compose kill -s SIGHUP tileserver-gl
+    for _ in $(seq 60); do
+        if [ "$(served_timestamp)" = "$OSM_TIMESTAMP" ]; then
+            echo "Tileserver serves new tiles"
+            return
+        fi
+        sleep 2
+    done
+    echo "ERROR: tileserver does not serve new tiles after reload"
+    exit 1
+}
+
 echo "Applying OSM diffs..."
 BEFORE_MTIME=$(get_mtime "$PBF_PATH")
 docker compose --profile update run --rm osm-updater
@@ -47,12 +82,14 @@ if [ -f "$NEW_TILES" ]; then
     mv "$NEW_TILES" "$CURRENT_TILES"
     echo "Tiles swapped successfully"
 
+    OSM_TIMESTAMP=$(sqlite3 "$CURRENT_TILES" "SELECT value FROM metadata WHERE name='planetiler:osm:osmosisreplicationtime';" 2>/dev/null || echo "")
+    reload_tileserver
+
     if [ -n "${CACHE_DIR:-}" ] && [ -d "$CACHE_DIR" ]; then
         echo "Clearing tile cache..."
         rm -rf "${CACHE_DIR:?}"/*
     fi
 
-    OSM_TIMESTAMP=$(sqlite3 "$CURRENT_TILES" "SELECT value FROM metadata WHERE name='planetiler:osm:osmosisreplicationtime';" 2>/dev/null || echo "")
     if [ -n "$OSM_TIMESTAMP" ]; then
         echo "{\"osm_timestamp\":\"$OSM_TIMESTAMP\"}" > "$TILES_DIR/last-updated.json"
         echo "Status updated: $OSM_TIMESTAMP"
